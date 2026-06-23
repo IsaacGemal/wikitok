@@ -75,7 +75,7 @@ export function WikiCard({ article }: WikiCardProps) {
                 {/* Content + action rail */}
                 <div className="absolute inset-x-0 bottom-0 z-10 flex items-end justify-between gap-3 p-5 sm:p-6 pb-[calc(env(safe-area-inset-bottom)+2rem)] sm:pb-8">
                     {/* Article text */}
-                    <div className="min-w-0 max-w-2xl animate-slide-up">
+                    <div className="flex-1 min-w-0 animate-slide-up">
                         <a
                             href={article.url}
                             target="_blank"
