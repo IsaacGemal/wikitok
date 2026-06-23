@@ -1,6 +1,6 @@
 import { useEffect, useRef, useCallback, useState } from "react";
 import { WikiCard } from "./components/WikiCard";
-import { Loader2, Search, X, Download } from "lucide-react";
+import { Loader2, Search, X, Download, Heart, Info, Github, Coffee } from "lucide-react";
 import { Analytics } from "@vercel/analytics/react";
 import { LanguageSelector } from "./components/LanguageSelector";
 import { useLikedArticles } from "./contexts/LikedArticlesContext";
@@ -41,6 +41,21 @@ function App() {
     fetchArticles();
   }, []);
 
+  // Lock background scroll while a modal is open
+  useEffect(() => {
+    const open = showAbout || showLikes;
+    if (open) {
+      const handleKey = (e: KeyboardEvent) => {
+        if (e.key === "Escape") {
+          setShowAbout(false);
+          setShowLikes(false);
+        }
+      };
+      window.addEventListener("keydown", handleKey);
+      return () => window.removeEventListener("keydown", handleKey);
+    }
+  }, [showAbout, showLikes]);
+
   const filteredLikedArticles = likedArticles.filter(
     (article) =>
       article.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -68,105 +83,130 @@ function App() {
     linkElement.click();
   };
 
+  const navButton =
+    "flex items-center justify-center h-9 w-9 rounded-full text-white/80 hover:text-white hover:bg-white/10 transition-colors";
+
   return (
-    <div className="h-screen w-full bg-black text-white overflow-y-scroll snap-y snap-mandatory hide-scroll">
-      <div className="fixed top-4 left-4 z-50">
+    <div className="h-[100dvh] w-full bg-slate-950 text-white overflow-y-scroll snap-y snap-mandatory hide-scroll">
+      {/* Top navigation */}
+      <header className="fixed top-0 inset-x-0 z-40 flex items-center justify-between px-4 sm:px-5 py-3 bg-gradient-to-b from-black/60 to-transparent pointer-events-none">
         <button
           onClick={() => window.location.reload()}
-          className="text-2xl font-bold text-white drop-shadow-lg hover:opacity-80 transition-opacity"
+          className="pointer-events-auto text-xl font-extrabold tracking-tight text-white drop-shadow-md hover:opacity-80 transition-opacity"
         >
           WikiTok
         </button>
-      </div>
 
-      <div className="fixed top-4 right-4 z-50 flex flex-col items-end gap-2">
-        <button
-          onClick={() => setShowAbout(!showAbout)}
-          className="text-sm text-white/70 hover:text-white transition-colors"
-        >
-          About
-        </button>
-        <button
-          onClick={() => setShowLikes(!showLikes)}
-          className="text-sm text-white/70 hover:text-white transition-colors"
-        >
-          Likes
-        </button>
-        <LanguageSelector />
-      </div>
+        <nav className="pointer-events-auto flex items-center gap-0.5 rounded-full border border-white/10 bg-black/30 backdrop-blur-md p-1 shadow-lg shadow-black/20">
+          <LanguageSelector />
+          <button
+            onClick={() => setShowLikes(true)}
+            className={`${navButton} relative`}
+            aria-label="View liked articles"
+            title="Likes"
+          >
+            <Heart className="w-[18px] h-[18px]" />
+            {likedArticles.length > 0 && (
+              <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 flex items-center justify-center rounded-full bg-white text-[10px] font-semibold text-slate-900">
+                {likedArticles.length > 99 ? "99+" : likedArticles.length}
+              </span>
+            )}
+          </button>
+          <button
+            onClick={() => setShowAbout(true)}
+            className={navButton}
+            aria-label="About WikiTok"
+            title="About"
+          >
+            <Info className="w-[18px] h-[18px]" />
+          </button>
+        </nav>
+      </header>
 
+      {/* About modal */}
       {showAbout && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-gray-900 z-[41] p-6 rounded-lg max-w-md relative">
+        <div
+          className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in"
+          onClick={() => setShowAbout(false)}
+        >
+          <div
+            className="relative w-full max-w-md max-h-[85dvh] overflow-y-auto hide-scroll rounded-3xl ring-1 ring-white/10 border-t border-white/15 bg-zinc-900/70 backdrop-blur-2xl p-6 sm:p-8 shadow-2xl shadow-black/60 animate-scale-in"
+            onClick={(e) => e.stopPropagation()}
+          >
             <button
               onClick={() => setShowAbout(false)}
-              className="absolute top-2 right-2 text-white/70 hover:text-white"
+              className="absolute top-4 right-4 flex items-center justify-center h-8 w-8 rounded-full text-white/60 hover:text-white hover:bg-white/10 transition-colors"
+              aria-label="Close"
             >
-              ✕
+              <X className="w-4 h-4" />
             </button>
-            <h2 className="text-xl font-bold mb-4">About WikiTok</h2>
-            <p className="mb-4">
-              A TikTok-style interface for exploring random Wikipedia articles.
+            <h2 className="text-2xl font-bold tracking-tight mb-2">
+              WikiTok
+            </h2>
+            <p className="text-white/70 leading-relaxed mb-6">
+              A TikTok-style interface for endlessly exploring random Wikipedia
+              articles. Swipe, discover, and save what you love.
             </p>
-            <p className="text-white/70">
+            <div className="flex flex-col gap-2">
+              <a
+                href="https://github.com/IsaacGemal/wikitok"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-white/90 hover:bg-white/10 transition-colors"
+              >
+                <Github className="w-4 h-4" />
+                View on GitHub
+              </a>
+              <a
+                href="https://buymeacoffee.com/aizk"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-white/90 hover:bg-white/10 transition-colors"
+              >
+                <Coffee className="w-4 h-4" />
+                Buy me a coffee
+              </a>
+            </div>
+            <p className="text-xs text-white/40 mt-6 text-center">
               Made with ❤️ by{" "}
               <a
                 href="https://x.com/Aizkmusic"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-white hover:underline"
+                className="text-white/60 hover:text-white underline-offset-2 hover:underline"
               >
                 @Aizkmusic
               </a>
             </p>
-            <p className="text-white/70 mt-2">
-              Check out the code on{" "}
-              <a
-                href="https://github.com/IsaacGemal/wikitok"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-white hover:underline"
-              >
-                GitHub
-              </a>
-            </p>
-            <p className="text-white/70 mt-2">
-              If you enjoy this project, you can{" "}
-              <a
-                href="https://buymeacoffee.com/aizk"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-white hover:underline"
-              >
-                buy me a coffee
-              </a>
-              ! ☕
-            </p>
           </div>
-          <div
-            className={`w-full h-full z-[40] top-1 left-1  bg-[rgb(28 25 23 / 43%)] fixed  ${showAbout ? "block" : "hidden"
-              }`}
-            onClick={() => setShowAbout(false)}
-          ></div>
         </div>
       )}
 
+      {/* Likes modal */}
       {showLikes && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-gray-900 z-[41] p-6 rounded-lg w-full max-w-2xl h-[80vh] flex flex-col relative">
+        <div
+          className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in"
+          onClick={() => setShowLikes(false)}
+        >
+          <div
+            className="relative w-full max-w-lg sm:max-w-2xl h-[85dvh] sm:h-[80vh] flex flex-col rounded-3xl ring-1 ring-white/10 border-t border-white/15 bg-zinc-900/70 backdrop-blur-2xl p-5 sm:p-6 shadow-2xl shadow-black/60 animate-scale-in"
+            onClick={(e) => e.stopPropagation()}
+          >
             <button
               onClick={() => setShowLikes(false)}
-              className="absolute top-2 right-2 text-white/70 hover:text-white"
+              className="absolute top-4 right-4 flex items-center justify-center h-8 w-8 rounded-full text-white/60 hover:text-white hover:bg-white/10 transition-colors"
+              aria-label="Close"
             >
-              ✕
+              <X className="w-4 h-4" />
             </button>
 
-            <div className="flex justify-between items-center mb-4">
-              <h2 className="text-xl font-bold">Liked Articles</h2>
+            <div className="flex items-center gap-3 mb-5 pr-10">
+              <h2 className="text-xl font-bold tracking-tight">Liked Articles</h2>
+              <span className="text-sm text-white/40">{likedArticles.length}</span>
               {likedArticles.length > 0 && (
                 <button
                   onClick={handleExport}
-                  className="flex items-center gap-2 px-3 py-1.5 text-sm bg-gray-800 hover:bg-gray-700 rounded-lg transition-colors"
+                  className="ml-auto flex items-center gap-2 px-3 py-1.5 text-sm rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 transition-colors"
                   title="Export liked articles"
                 >
                   <Download className="w-4 h-4" />
@@ -181,49 +221,61 @@ function App() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search liked articles..."
-                className="w-full bg-gray-800 text-white px-4 py-2 pl-10 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full bg-white/5 border border-white/10 text-white placeholder:text-white/40 px-4 py-2.5 pl-10 rounded-xl focus:outline-none focus:ring-2 focus:ring-white/30 focus:border-transparent transition"
               />
-              <Search className="w-5 h-5 text-white/50 absolute left-3 top-1/2 transform -translate-y-1/2" />
+              <Search className="w-4 h-4 text-white/40 absolute left-3.5 top-1/2 -translate-y-1/2" />
             </div>
 
-            <div className="flex-1 overflow-y-auto min-h-0">
+            <div className="flex-1 overflow-y-auto min-h-0 -mr-2 pr-2 hide-scroll">
               {filteredLikedArticles.length === 0 ? (
-                <p className="text-white/70">
-                  {searchQuery ? "No matches found." : "No liked articles yet."}
-                </p>
+                <div className="h-full flex flex-col items-center justify-center text-center gap-2">
+                  <Heart className="w-10 h-10 text-white/15" />
+                  <p className="text-white/50">
+                    {searchQuery
+                      ? "No matches found."
+                      : "No liked articles yet."}
+                  </p>
+                  {!searchQuery && (
+                    <p className="text-sm text-white/30">
+                      Double-tap a card or tap the heart to save it.
+                    </p>
+                  )}
+                </div>
               ) : (
-                <div className="space-y-4">
+                <div className="space-y-2">
                   {filteredLikedArticles.map((article) => (
                     <div
                       key={`${article.pageid}-${Date.now()}`}
-                      className="flex gap-4 items-start group"
+                      className="flex gap-4 items-start group rounded-2xl p-2.5 hover:bg-white/5 transition-colors"
                     >
-                      {article.thumbnail && (
+                      {article.thumbnail ? (
                         <img
                           src={article.thumbnail.source}
                           alt={article.title}
-                          className="w-20 h-20 object-cover rounded"
+                          className="w-16 h-16 object-cover rounded-xl shrink-0"
                         />
+                      ) : (
+                        <div className="w-16 h-16 rounded-xl bg-white/5 shrink-0" />
                       )}
-                      <div className="flex-1">
-                        <div className="flex justify-between items-start">
+                      <div className="flex-1 min-w-0">
+                        <div className="flex justify-between items-start gap-2">
                           <a
                             href={article.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="font-bold hover:text-gray-200"
+                            className="font-semibold leading-snug hover:text-white/70 transition-colors line-clamp-1"
                           >
                             {article.title}
                           </a>
                           <button
                             onClick={() => toggleLike(article)}
-                            className="text-white/50 hover:text-white/90 p-1 rounded-full md:opacity-0 md:group-hover:opacity-100 transition-opacity"
+                            className="shrink-0 text-white/40 hover:text-white p-1 rounded-full md:opacity-0 md:group-hover:opacity-100 transition"
                             aria-label="Remove from likes"
                           >
                             <X className="w-4 h-4" />
                           </button>
                         </div>
-                        <p className="text-sm text-white/70 line-clamp-2">
+                        <p className="text-sm text-white/50 line-clamp-2 mt-0.5">
                           {article.extract}
                         </p>
                       </div>
@@ -233,11 +285,6 @@ function App() {
               )}
             </div>
           </div>
-          <div
-            className={`w-full h-full z-[40] top-1 left-1  bg-[rgb(28 25 23 / 43%)] fixed  ${showLikes ? "block" : "hidden"
-              }`}
-            onClick={() => setShowLikes(false)}
-          ></div>
         </div>
       )}
 
@@ -246,9 +293,9 @@ function App() {
       ))}
       <div ref={observerTarget} className="h-10 -mt-1" />
       {loading && (
-        <div className="h-screen w-full flex items-center justify-center gap-2">
-          <Loader2 className="h-6 w-6 animate-spin" />
-          <span>Loading...</span>
+        <div className="h-[100dvh] w-full flex items-center justify-center gap-2 text-white/70">
+          <Loader2 className="h-6 w-6 animate-spin text-white" />
+          <span>Loading articles…</span>
         </div>
       )}
       <Analytics />
