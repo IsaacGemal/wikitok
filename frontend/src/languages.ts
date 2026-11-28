@@ -210,6 +210,13 @@ export const LANGUAGES = [
     article: "https://sk.wikipedia.org/wiki/",
   },
   {
+    id: "sq",
+    name: "Shqip",
+    flag: "https://hatscripts.github.io/circle-flags/flags/al.svg",
+    api: "https://sq.wikipedia.org/w/api.php?",
+    article: "https://sq.wikipedia.org/wiki/",
+  },
+  {
     id: "sr",
     name: "Српски / Srpski",
     flag: "https://hatscripts.github.io/circle-flags/flags/rs.svg",
